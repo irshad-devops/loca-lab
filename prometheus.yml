@@ -1,0 +1,26 @@
+# ==================================================
+# PROMETHEUS CONFIGURATION
+# Local DataOps & DevOps Automation Pipeline
+# ==================================================
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+
+  # --------------------------------------------------
+  # 1. PROMETHEUS SELF-MONITORING
+  # --------------------------------------------------
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - prometheus:9090
+
+  # --------------------------------------------------
+  # 2. AIRFLOW METRICS THROUGH STATSD EXPORTER
+  # --------------------------------------------------
+  - job_name: airflow-statsd
+    static_configs:
+      - targets:
+          - statsd-exporter:9102

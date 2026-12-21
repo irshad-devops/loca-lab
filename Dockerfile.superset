@@ -1,0 +1,35 @@
+# --------------------------------------------------
+# Superset - Local DataOps Environment
+# --------------------------------------------------
+
+FROM apache/superset:latest
+
+USER root
+
+# --------------------------------------------------
+# 1. Install PostgreSQL database driver
+# --------------------------------------------------
+
+RUN python -m pip install --no-cache-dir psycopg2-binary
+
+# --------------------------------------------------
+# 2. Configure Superset
+# --------------------------------------------------
+
+RUN mkdir -p /app/pythonpath
+
+COPY superset_config.py /app/pythonpath/superset_config.py
+
+ENV SUPERSET_CONFIG_PATH=/app/pythonpath/superset_config.py
+
+# --------------------------------------------------
+# 3. Set permissions
+# --------------------------------------------------
+
+RUN chown -R superset:superset /app/pythonpath
+
+# --------------------------------------------------
+# 4. Run as non-root user
+# --------------------------------------------------
+
+USER superset

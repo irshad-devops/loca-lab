@@ -1,0 +1,34 @@
+# --------------------------------------------------
+# Stage 1: Download dependencies
+# --------------------------------------------------
+
+FROM alpine:3.20 AS downloader
+
+RUN apk add --no-cache curl
+
+WORKDIR /downloads
+
+RUN curl -fL \
+    https://repo.maven.apache.org/maven2/org/apache/hadoop/hadoop-aws/3.3.4/hadoop-aws-3.3.4.jar \
+    -o hadoop-aws-3.3.4.jar && \
+    curl -fL \
+    https://repo.maven.apache.org/maven2/com/amazonaws/aws-java-sdk-bundle/1.12.262/aws-java-sdk-bundle-1.12.262.jar \
+    -o aws-java-sdk-bundle-1.12.262.jar && \
+    curl -fL \
+    https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.6.0/postgresql-42.6.0.jar \
+    -o postgresql-42.6.0.jar
+
+
+# --------------------------------------------------
+# Stage 2: Custom Spark image
+# --------------------------------------------------
+
+FROM apache/spark:3.4.1
+
+USER root
+
+COPY --from=downloader /downloads/*.jar /opt/spark/jars/
+
+RUN chown -R spark:spark /opt/spark/jars
+
+USER spark

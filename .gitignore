@@ -1,0 +1,53 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+build.log
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+override.tf
+override.tf.json
+
+# Credentials and keys
+*.pem
+*.key
+*.json.key
+gcp-key.json
+vault-data/
+
+# Local data and runtime files
+data/
+drivers/
+*.db
+
+# Temporary files
+*.backup
+*.tmp
+*~
+
+# Local backups and unused configuration
+*.pre-final-review
+config/airflow.cfg
+
+# Terraform plans
+*.tfplan
+tfplan
+
+# IDE files
+.vscode/
+.idea/
