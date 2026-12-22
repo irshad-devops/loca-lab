@@ -46,7 +46,7 @@ pipeline {
         stage('Validate Compose') {
             steps {
                 sh '''
-                    docker compose config --quiet
+                    docker compose --env-file .env config --quiet
                     echo "Docker Compose validation passed."
                 '''
             }
@@ -64,7 +64,7 @@ pipeline {
         stage('Build Images') {
             steps {
                 sh '''
-                    docker compose build \
+                    docker compose --env-file .env build \
                         airflow-webserver \
                         airflow-scheduler \
                         airflow-worker \
@@ -77,12 +77,12 @@ pipeline {
         stage('Update MinIO') {
             steps {
                 sh '''
-                    docker compose up -d --force-recreate minio
+                    docker compose --env-file .env up -d --force-recreate minio
                 '''
 
                 // Wait for MinIO and verify authentication.
                 sh '''
-                    docker compose run --rm --no-deps \
+                    docker compose --env-file .env run --rm --no-deps \
                         --entrypoint /bin/sh minio-init -c '
                             set -eu
 
@@ -149,8 +149,8 @@ pipeline {
         stage('Data Quality Validation') {
             steps {
                 sh '''
-                    unset AIRFLOW_DB_CONN AIRFLOW_CONN_POSTGRES_DEFAULT AIRFLOW_RESULT_BACKEND SUPERSET_DB_CONN
-                    docker compose run --rm --no-deps \
+                    unset AIRFLOW_DB_CONN AIRFLOW_CONN_POSTGRES_DEFAULT AIRFLOW_RESULT_BACKEND
+                    docker compose --env-file .env run --rm --no-deps \
                         --entrypoint python airflow-webserver \
                         /opt/airflow/scripts/validate_flights.py
                 '''
@@ -192,7 +192,7 @@ pipeline {
         stage('Upload Dataset to MinIO') {
             steps {
                 sh '''
-                    docker compose run --rm minio-init
+                    docker compose --env-file .env run --rm minio-init
                 '''
             }
         }
@@ -200,8 +200,8 @@ pipeline {
         stage('Deploy DataOps Services') {
             steps {
                 sh '''
-                    unset AIRFLOW_DB_CONN AIRFLOW_CONN_POSTGRES_DEFAULT AIRFLOW_RESULT_BACKEND SUPERSET_DB_CONN
-                    docker compose up -d \
+                    unset AIRFLOW_DB_CONN AIRFLOW_CONN_POSTGRES_DEFAULT AIRFLOW_RESULT_BACKEND
+                    docker compose --env-file .env up -d \
                         postgres \
                         redis \
                         vault \
@@ -225,7 +225,7 @@ pipeline {
             steps {
                 sh '''
                     echo "===== CONTAINER STATUS ====="
-                    docker compose ps
+                    docker compose --env-file .env ps
 
                     echo
                     echo "===== TERRAFORM STATE ====="

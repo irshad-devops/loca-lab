@@ -538,6 +538,7 @@ services:
       - jenkins-data:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
       - /home/marwat/jenkins-workspace:/home/marwat/jenkins-workspace
+      - /home/marwat/Documents/loca-lab/.env:/home/marwat/jenkins-workspace/loca-lab/.env:ro
 
 # ==================================================
 # PERSISTENT VOLUMES
