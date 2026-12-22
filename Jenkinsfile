@@ -22,12 +22,10 @@ pipeline {
         SUPERSET_DB_NAME = 'superset_db'
         SUPERSET_ADMIN_USERNAME = 'admin'
 
-        // Airflow credentials
+        // Keep DB/backend connection strings from docker-compose / .env unless
+        // the Jenkins credentials are verified valid SQLAlchemy URLs.
         AIRFLOW_ADMIN_PASSWORD = credentials('airflow-admin-password')
-        AIRFLOW_CONN_POSTGRES_DEFAULT = credentials('airflow-postgres-connection')
-        AIRFLOW_DB_CONN = credentials('airflow-db-connection')
         AIRFLOW_FERNET_KEY = credentials('airflow-fernet-key')
-        AIRFLOW_RESULT_BACKEND = credentials('airflow-result-backend')
 
         // MinIO credentials
         MINIO_ROOT_USER = credentials('minio-root-user')
@@ -38,7 +36,6 @@ pipeline {
 
         // Superset credentials
         SUPERSET_ADMIN_PASSWORD = credentials('superset-admin-password')
-        SUPERSET_DB_CONN = credentials('superset-db-connection')
         SUPERSET_SECRET_KEY = credentials('superset-secret-key')
 
         // Vault credentials
@@ -46,7 +43,7 @@ pipeline {
     }
 
     stages {
-stage('Validate Compose') {
+        stage('Validate Compose') {
             steps {
                 sh '''
                     docker compose config --quiet
@@ -152,8 +149,10 @@ stage('Validate Compose') {
         stage('Data Quality Validation') {
             steps {
                 sh '''
-                    docker compose run --rm --no-deps airflow-webserver \
-                        python /opt/airflow/scripts/validate_flights.py
+                    unset AIRFLOW_DB_CONN AIRFLOW_CONN_POSTGRES_DEFAULT AIRFLOW_RESULT_BACKEND SUPERSET_DB_CONN
+                    docker compose run --rm --no-deps \
+                        --entrypoint python airflow-webserver \
+                        /opt/airflow/scripts/validate_flights.py
                 '''
             }
         }
@@ -201,6 +200,7 @@ stage('Validate Compose') {
         stage('Deploy DataOps Services') {
             steps {
                 sh '''
+                    unset AIRFLOW_DB_CONN AIRFLOW_CONN_POSTGRES_DEFAULT AIRFLOW_RESULT_BACKEND SUPERSET_DB_CONN
                     docker compose up -d \
                         postgres \
                         redis \
@@ -230,7 +230,6 @@ stage('Validate Compose') {
                     echo
                     echo "===== TERRAFORM STATE ====="
                     terraform -chdir=terraform state list
-
                 '''
             }
         }
