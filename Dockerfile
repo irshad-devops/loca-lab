@@ -74,6 +74,7 @@ RUN mkdir -p /opt/airflow/gx \
 # Java and Spark environment
 ENV JAVA_HOME=/opt/java/openjdk
 ENV SPARK_HOME=/opt/spark
+ENV PYTHONPATH="${SPARK_HOME}/python:${SPARK_HOME}/python/lib/py4j-0.10.9.7-src.zip:${PYTHONPATH}"
 
 ENV PATH="${JAVA_HOME}/bin:${SPARK_HOME}/bin:/home/airflow/.local/bin:${PATH}"
 
@@ -94,13 +95,14 @@ ARG AIRFLOW_CONSTRAINTS_URL=https://raw.githubusercontent.com/apache/airflow/con
 
 # Data processing and PostgreSQL Python libraries
 RUN pip install --no-cache-dir \
+    --timeout 180 --retries 10 \
     --constraint "${AIRFLOW_CONSTRAINTS_URL}" \
-    pyspark==3.4.1 \
     pandas \
     psycopg2-binary
 
 # Great Expectations
 RUN pip install --no-cache-dir \
+    --timeout 300 --retries 10 \
     --constraint "${AIRFLOW_CONSTRAINTS_URL}" \
     great_expectations==0.18.22
 
