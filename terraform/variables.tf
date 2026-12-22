@@ -1,7 +1,7 @@
 variable "minio_server" {
   description = "Local MinIO API endpoint"
   type        = string
-  default     = "localhost:9000"
+  default     = "minio:9000"
 }
 
 variable "minio_user" {

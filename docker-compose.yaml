@@ -188,10 +188,6 @@ services:
         sleep 3
       done
 
-      echo "Creating flight-data bucket..."
-
-      mc mb --ignore-existing local/flight-data
-
       echo "Uploading flight dataset..."
 
       mc cp /input/data.csv local/flight-data/raw/data.csv
