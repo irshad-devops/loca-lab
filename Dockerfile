@@ -1,4 +1,3 @@
-```dockerfile
 # ============================================================
 # LOCAL DATAOPS PIPELINE
 # Apache Airflow 2.7.1 + Spark 3.4.1 + Hadoop S3A
@@ -111,4 +110,3 @@ RUN pip install --no-cache-dir \
     apache-airflow-providers-celery \
     apache-airflow-providers-postgres \
     apache-airflow-providers-hashicorp
-```
