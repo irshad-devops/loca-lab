@@ -46,14 +46,7 @@ pipeline {
     }
 
     stages {
-
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
-        stage('Validate Compose') {
+stage('Validate Compose') {
             steps {
                 sh '''
                     docker compose config --quiet

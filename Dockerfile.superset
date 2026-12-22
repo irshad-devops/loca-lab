@@ -10,7 +10,7 @@ USER root
 # 1. Install PostgreSQL database driver
 # --------------------------------------------------
 
-RUN python -m pip install --no-cache-dir psycopg2-binary
+RUN uv pip install --python /app/.venv/bin/python --no-cache psycopg2-binary
 
 # --------------------------------------------------
 # 2. Configure Superset
