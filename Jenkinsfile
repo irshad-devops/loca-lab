@@ -71,15 +71,13 @@ stage('Validate Compose') {
                         airflow-webserver \
                         airflow-scheduler \
                         airflow-worker \
-                        superset
+                        superset \
+                        minio-init
                 '''
             }
         }
 
         stage('Update MinIO') {
-            when {
-                branch 'main'
-            }
             steps {
                 sh '''
                     docker compose up -d --force-recreate minio
@@ -116,9 +114,6 @@ stage('Validate Compose') {
         }
 
         stage('Terraform Init and Validate') {
-            when {
-                branch 'main'
-            }
             steps {
                 dir('terraform') {
                     sh '''
@@ -132,9 +127,6 @@ stage('Validate Compose') {
         }
 
         stage('Terraform Plan') {
-            when {
-                branch 'main'
-            }
             steps {
                 withCredentials([
                     string(
@@ -167,18 +159,12 @@ stage('Validate Compose') {
         }
 
         stage('Deployment Approval') {
-            when {
-                branch 'main'
-            }
             steps {
                 input message: 'Approve Terraform infrastructure and DataOps deployment?'
             }
         }
 
         stage('Terraform Apply') {
-            when {
-                branch 'main'
-            }
             steps {
                 withCredentials([
                     string(
@@ -205,9 +191,6 @@ stage('Validate Compose') {
         }
 
         stage('Upload Dataset to MinIO') {
-            when {
-                branch 'main'
-            }
             steps {
                 sh '''
                     docker compose run --rm minio-init
@@ -216,9 +199,6 @@ stage('Validate Compose') {
         }
 
         stage('Deploy DataOps Services') {
-            when {
-                branch 'main'
-            }
             steps {
                 sh '''
                     docker compose up -d \
@@ -242,9 +222,6 @@ stage('Validate Compose') {
         }
 
         stage('Deployment Verification') {
-            when {
-                branch 'main'
-            }
             steps {
                 sh '''
                     echo "===== CONTAINER STATUS ====="

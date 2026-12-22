@@ -161,7 +161,10 @@ services:
   # 4. MINIO INITIALIZATION
   # --------------------------------------------------
   minio-init:
-    image: minio/mc:RELEASE.2024-08-03T04-33-23Z
+    image: local-dataops-mc:2025-08-13
+    build:
+      context: .
+      dockerfile: Dockerfile.mc
     container_name: minio-init
     restart: "no"
 
@@ -178,25 +181,26 @@ services:
 
     entrypoint: ["/bin/sh", "-c"]
 
-    command: |
-      set -eu
+    command:
+      - |
+        set -eu
 
-      echo "Waiting for MinIO..."
+        echo "Waiting for MinIO..."
 
-      until mc alias set local http://minio:9000 \
-        "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do
-        sleep 3
-      done
+        until mc alias set local http://minio:9000 \
+          "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do
+          sleep 3
+        done
 
-      echo "Uploading flight dataset..."
+        echo "Uploading flight dataset..."
 
-      mc cp /input/data.csv local/flight-data/raw/data.csv
+        mc cp /input/data.csv local/flight-data/raw/data.csv
 
-      echo "Verifying uploaded dataset..."
+        echo "Verifying uploaded dataset..."
 
-      mc stat local/flight-data/raw/data.csv
+        mc stat local/flight-data/raw/data.csv
 
-      echo "MinIO initialization completed successfully."
+        echo "MinIO initialization completed successfully."
 
   # --------------------------------------------------
   # 5. HASHICORP VAULT
